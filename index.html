@@ -286,6 +286,16 @@
       animation: bottleShake 0.74s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
     }
 
+    @keyframes pickedNoteGlow {
+      0%, 100% { box-shadow: 0 3px 6px rgba(34, 24, 28, 0.22), 0 0 0 0 rgba(255, 224, 233, 0); }
+      50% { box-shadow: 0 0 0 5px rgba(255, 224, 233, 0.95), 0 0 24px 8px rgba(255, 224, 233, 0.85); }
+    }
+
+    .note-tile.random-picked {
+      z-index: 40 !important;
+      animation: pickedNoteGlow 0.42s ease-in-out 2;
+    }
+
     .note-tile {
       position: absolute;
       width: 40px;
@@ -1752,18 +1762,46 @@
         physicsRaf = window.requestAnimationFrame(stepPhysics);
       }
 
+      let bottleShakeTimer = null;
+      let bottleShakeSequence = 0;
+
       function shakeBottleAndTumbleTiles() {
         if (!physicsInitialized) initBottlePhysics();
+
+        // Cancel any pending reveal so repeated taps never stack multiple popups.
+        bottleShakeSequence += 1;
+        const thisShake = bottleShakeSequence;
+        if (bottleShakeTimer) window.clearTimeout(bottleShakeTimer);
 
         bottleAssembly.classList.remove('bottle-shaking');
         void bottleAssembly.offsetWidth;
         bottleAssembly.classList.add('bottle-shaking');
 
         tileBodies.forEach((b) => {
+          b.el.classList.remove('random-picked');
           b.vy = -(10 + Math.random() * 8.5);
           b.vx = (Math.random() - 0.5) * 11.5;
           b.vAngle = (Math.random() - 0.5) * 28;
         });
+
+        // Let the bottle and papers tumble first, then reveal one surprise note.
+        bottleShakeTimer = window.setTimeout(() => {
+          if (thisShake !== bottleShakeSequence) return;
+
+          const unopened = notesData.filter((n) => !openedNoteIds.has(n.id));
+          const pool = unopened.length > 0
+            ? unopened
+            : notesData.filter((n) => n.id !== lastOpenedNoteId);
+          const randomNote = pool[Math.floor(Math.random() * pool.length)];
+          const pickedBody = tileBodies.find((b) => b.id === randomNote.id);
+
+          if (pickedBody) pickedBody.el.classList.add('random-picked');
+
+          window.setTimeout(() => {
+            if (thisShake !== bottleShakeSequence) return;
+            openNoteModal(randomNote.id);
+          }, 420);
+        }, 920);
       }
 
       shakeBtn.addEventListener('click', shakeBottleAndTumbleTiles);
@@ -1817,14 +1855,6 @@
       modalShakeAgainBtn.addEventListener('click', () => {
         closeNoteModal();
         shakeBottleAndTumbleTiles();
-
-        const unopened = notesData.filter((n) => !openedNoteIds.has(n.id));
-        const pool = unopened.length > 0 ? unopened : notesData.filter((n) => n.id !== lastOpenedNoteId);
-        const randomNote = pool[Math.floor(Math.random() * pool.length)];
-
-        window.setTimeout(() => {
-          openNoteModal(randomNote.id);
-        }, 760);
       });
     })();
   </script>
