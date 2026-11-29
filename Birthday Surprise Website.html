@@ -1,0 +1,1832 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>i have something for you.</title>
+
+  <!-- Google Fonts: Playfair Display, Fredoka, Quicksand, Courier Prime & Caveat -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=Fredoka:wght@600;700&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Quicksand:wght@600;700&display=swap"
+    rel="stylesheet"
+  />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            dustyRose: '#D87292',
+            pastelPink: '#F3A6BC',
+            blushPink: '#F4A4B8',
+            glossyPink: '#FFE0E9',
+            oliveMoss: '#6B7E30',
+            envelopeOlive: '#798E34',
+            oliveDark: '#434F1C',
+            oliveHighlight: '#96AD46',
+            creamWhite: '#FFFAF5',
+            tileCream: '#FAF6F0',
+            hatBlue: '#4A77D4',
+            hatYellow: '#F6D55C',
+            balloonGold: '#F39C38',
+            balloonCoral: '#EE7968',
+          },
+          fontFamily: {
+            serifEditorial: ['"Playfair Display"', 'Georgia', 'serif'],
+            displayRound: ['"Fredoka"', '"Quicksand"', 'sans-serif'],
+            monoType: ['"Courier Prime"', 'monospace'],
+            handNote: ['"Caveat"', 'cursive'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* ==========================================================================
+       CUSTOM VARIABLES, SCROLLBAR & GLOBAL SCRAPBOOK AESTHETICS
+       ========================================================================== */
+    :root {
+      --dusty-rose: #D87292;
+      --olive-moss: #6B7E30;
+      --envelope-olive: #798E34;
+      --pastel-pink: #F3A6BC;
+      --cream-white: #FFFAF5;
+      --olive-dark: #434F1C;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--dusty-rose);
+      color: var(--cream-white);
+      font-family: 'Courier Prime', monospace;
+      overflow-x: hidden;
+    }
+
+    /* Editorial custom scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #536324;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #F3A6BC;
+      border-radius: 9999px;
+      border: 2px solid #536324;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #FFE0E9;
+    }
+
+    /* Subtle tactile scrapbook paper grain overlay */
+    .paper-grain {
+      background-image: radial-gradient(rgba(255, 250, 245, 0.065) 1px, transparent 0);
+      background-size: 22px 22px;
+    }
+
+    /* ==========================================================================
+       CONFETTI BURST LAYER
+       ========================================================================== */
+    #confetti-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 950;
+      overflow: hidden;
+    }
+
+    .confetti-piece {
+      position: absolute;
+      border-radius: 3px;
+      will-change: transform, opacity;
+    }
+
+    /* ==========================================================================
+       SECTION 1: ENVELOPE 3D FLAP, HOVER WIGGLE & IDLE ANIMATIONS
+       ========================================================================== */
+    @keyframes floatEnvelope {
+      0%, 100% {
+        transform: rotate(-5deg) translateY(0px);
+      }
+      50% {
+        transform: rotate(-4deg) translateY(-8px);
+      }
+    }
+
+    @keyframes envelopeWiggle {
+      0%, 100% {
+        transform: rotate(-5deg) scale(1.045) translateY(-6px);
+      }
+      25% {
+        transform: rotate(-2.5deg) scale(1.055) translateY(-8px);
+      }
+      50% {
+        transform: rotate(-7deg) scale(1.05) translateY(-7px);
+      }
+      75% {
+        transform: rotate(-3.5deg) scale(1.055) translateY(-8px);
+      }
+    }
+
+    .envelope-wrapper {
+      perspective: 1100px;
+      animation: floatEnvelope 4.2s ease-in-out infinite;
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .envelope-wrapper:hover {
+      animation: envelopeWiggle 0.9s ease-in-out infinite;
+    }
+
+    .envelope-wrapper.opened {
+      animation: none;
+      transform: rotate(0deg) translateY(4px) scale(1.02);
+    }
+
+    .envelope-flap {
+      transform-origin: top center;
+      transition: transform 0.8s cubic-bezier(0.34, 1.4, 0.64, 1), z-index 0.2s linear 0.22s;
+      transform-style: preserve-3d;
+    }
+
+    .envelope-wrapper.opened .envelope-flap {
+      transform: rotateX(180deg);
+      z-index: 1;
+    }
+
+    .wax-seal-group {
+      transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.35s ease;
+    }
+
+    .envelope-wrapper.opened .wax-seal-group {
+      transform: translate(-50%, -50%) scale(0.2) rotate(25deg);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .envelope-letter-peek {
+      transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1) 0.22s;
+    }
+
+    .envelope-wrapper.opened .envelope-letter-peek {
+      transform: translateY(-48px);
+    }
+
+    /* ==========================================================================
+       SECTION 2: CHARACTER STICKER & BALLOON FLOATING ANIMATIONS
+       ========================================================================== */
+    @keyframes stickerBob {
+      0%, 100% {
+        transform: translateY(0px) rotate(-1.5deg);
+      }
+      50% {
+        transform: translateY(-7px) rotate(1.2deg);
+      }
+    }
+
+    @keyframes balloonFloatOne {
+      0%, 100% {
+        transform: translateY(0px) rotate(0deg);
+      }
+      50% {
+        transform: translateY(-9px) rotate(-3deg);
+      }
+    }
+
+    @keyframes balloonFloatTwo {
+      0%, 100% {
+        transform: translateY(0px) rotate(0deg);
+      }
+      50% {
+        transform: translateY(-8px) rotate(3deg);
+      }
+    }
+
+    @keyframes balloonFloatThree {
+      0%, 100% {
+        transform: translateY(0px) rotate(0deg);
+      }
+      50% {
+        transform: translateY(-10px) rotate(2deg);
+      }
+    }
+
+    .sticker-bob {
+      animation: stickerBob 4.4s ease-in-out infinite;
+      transform-origin: center center;
+      transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .sticker-container:hover .sticker-bob {
+      transform: scale(1.05) rotate(1.5deg);
+    }
+
+    .balloon-one {
+      animation: balloonFloatOne 3.8s ease-in-out infinite;
+      transform-origin: center bottom;
+    }
+
+    .balloon-two {
+      animation: balloonFloatTwo 4.2s ease-in-out infinite 0.4s;
+      transform-origin: center bottom;
+    }
+
+    .balloon-three {
+      animation: balloonFloatThree 4.5s ease-in-out infinite 0.8s;
+      transform-origin: center bottom;
+    }
+
+    /* ==========================================================================
+       TYPEWRITER CURSOR
+       ========================================================================== */
+    @keyframes blinkCursor {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0; }
+    }
+
+    .typewriter-cursor {
+      display: inline-block;
+      width: 8px;
+      height: 1.15em;
+      background-color: #FFFAF5;
+      vertical-align: text-bottom;
+      margin-left: 3px;
+      animation: blinkCursor 0.82s infinite;
+    }
+
+    /* ==========================================================================
+       SECTION 3: BOTTLE SHAKE ANIMATION & 9 NOTE TILES
+       ========================================================================== */
+    @keyframes bottleShake {
+      0%   { transform: translate(0, 0) rotate(0deg); }
+      10%  { transform: translate(-11px, -6px) rotate(-8deg); }
+      20%  { transform: translate(12px, -9px) rotate(8.5deg); }
+      30%  { transform: translate(-13px, 4px) rotate(-9deg); }
+      40%  { transform: translate(11px, -7px) rotate(7.5deg); }
+      50%  { transform: translate(-9px, -4px) rotate(-6deg); }
+      60%  { transform: translate(8px, 3px) rotate(5deg); }
+      72%  { transform: translate(-5px, -2px) rotate(-3deg); }
+      85%  { transform: translate(3px, 1px) rotate(1.5deg); }
+      100% { transform: translate(0, 0) rotate(0deg); }
+    }
+
+    .bottle-shaking {
+      animation: bottleShake 0.74s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+    }
+
+    .note-tile {
+      position: absolute;
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      user-select: none;
+      box-shadow: 0 3px 6px rgba(34, 24, 28, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+      transition: filter 0.18s ease, box-shadow 0.22s ease;
+      will-change: transform;
+    }
+
+    .note-tile:hover {
+      filter: brightness(1.07);
+      box-shadow: 0 6px 14px rgba(34, 24, 28, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.6);
+      z-index: 30 !important;
+    }
+
+    .note-tile:active {
+      cursor: grabbing;
+    }
+
+    /* Folded paper corner accent on each note tile */
+    .note-tile::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: 9px;
+      height: 9px;
+      background: linear-gradient(225deg, rgba(0, 0, 0, 0.12) 48%, rgba(255, 255, 255, 0.4) 52%);
+      border-bottom-left-radius: 3px;
+      pointer-events: none;
+    }
+
+    /* Subtle glow & mini checkmark badge when a note has been read */
+    .note-tile.opened-note {
+      box-shadow:
+        0 0 0 2px #FFE0E9,
+        0 0 12px rgba(255, 224, 233, 0.85),
+        0 4px 8px rgba(34, 24, 28, 0.25);
+    }
+
+    .note-check-badge {
+      position: absolute;
+      bottom: -4px;
+      right: -4px;
+      width: 15px;
+      height: 15px;
+      border-radius: 9999px;
+      background-color: #F3A6BC;
+      color: #434F1C;
+      border: 1.5px solid #FFFAF5;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.28);
+      pointer-events: none;
+    }
+
+    /* ==========================================================================
+       MODAL SPRING TRANSITION & WASHI TAPE
+       ========================================================================== */
+    .modal-backdrop {
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.28s ease;
+    }
+
+    .modal-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .modal-card {
+      transform: scale(0.84) translateY(16px);
+      opacity: 0;
+      transition: transform 0.38s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.25s ease;
+    }
+
+    .modal-backdrop.open .modal-card {
+      transform: scale(1) translateY(0);
+      opacity: 1;
+    }
+
+    /* Tactile pastel washi tape strip atop the scrapbook note popup card */
+    .washi-tape {
+      position: absolute;
+      top: -11px;
+      left: 50%;
+      transform: translateX(-50%) rotate(-2deg);
+      width: 100px;
+      height: 22px;
+      background: linear-gradient(
+        90deg,
+        rgba(243, 166, 188, 0.9),
+        rgba(255, 224, 233, 0.94),
+        rgba(243, 166, 188, 0.9)
+      );
+      border-left: 2px dashed rgba(255, 250, 245, 0.7);
+      border-right: 2px dashed rgba(255, 250, 245, 0.7);
+      box-shadow: 0 2px 6px rgba(67, 79, 28, 0.16);
+      border-radius: 3px;
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-pastelPink selection:text-oliveDark">
+
+  <!-- Confetti Burst Layer (Visual Only) -->
+  <div id="confetti-layer" aria-hidden="true"></div>
+
+  <!-- ========================================================================
+       SECTION 1: HERO ENVELOPE REVEAL (FULL VIEWPORT, DUSTY ROSE #D87292)
+       ======================================================================== -->
+  <section
+    id="screen-intro"
+    class="relative min-h-screen w-full bg-dustyRose paper-grain flex flex-col items-center justify-center px-5 py-14 overflow-hidden"
+  >
+    <!-- Centered Editorial Heading ('Playfair Display') -->
+    <header class="text-center mb-10 sm:mb-12 select-none z-10">
+      <h1 class="font-serifEditorial font-normal text-4xl sm:text-5xl md:text-[56px] text-creamWhite tracking-tight leading-[1.15] drop-shadow-[0_2px_10px_rgba(115,35,58,0.18)]">
+        i have something
+        <span class="block italic font-normal mt-0.5 sm:mt-1">for you.</span>
+      </h1>
+    </header>
+
+    <!-- Centered Tilted Olive-Green Envelope (#798E34, -5deg tilt) -->
+    <div class="relative z-10 flex flex-col items-center">
+      <button
+        id="envelope-btn"
+        type="button"
+        aria-label="Tap the envelope to open"
+        class="envelope-wrapper relative w-[284px] h-[188px] sm:w-[328px] sm:h-[218px] cursor-pointer focus:outline-none group"
+      >
+        <!-- Soft Ground Shadow -->
+        <div class="absolute -bottom-3 inset-x-4 h-6 bg-[#7A2D44]/35 blur-md rounded-full pointer-events-none"></div>
+
+        <!-- Envelope Back Base (#697C2B) -->
+        <div class="absolute inset-0 bg-[#697C2B] rounded-[8px] shadow-[0_14px_30px_rgba(88,28,48,0.28)] overflow-hidden"></div>
+
+        <!-- Cream Letter Card Peeking Inside -->
+        <div
+          class="envelope-letter-peek absolute inset-x-4 top-3 bottom-3 bg-creamWhite rounded-[5px] shadow-sm flex flex-col items-center justify-start pt-4 px-4 pointer-events-none z-[2]"
+        >
+          <span class="font-serifEditorial italic text-oliveDark text-sm">Dear you,</span>
+          <div class="w-3/4 h-[1.5px] bg-oliveMoss/25 mt-2 rounded"></div>
+          <div class="w-2/3 h-[1.5px] bg-oliveMoss/20 mt-1.5 rounded"></div>
+        </div>
+
+        <!-- Envelope Side & Bottom Pocket Flaps (#798E34) -->
+        <svg
+          viewBox="0 0 320 212"
+          class="absolute inset-0 w-full h-full pointer-events-none z-[3] rounded-[8px] overflow-hidden"
+          aria-hidden="true"
+        >
+          <!-- Left Folded Flap -->
+          <polygon points="0,0 165,112 0,212" fill="#738731" />
+          <!-- Right Folded Flap -->
+          <polygon points="320,0 155,112 320,212" fill="#6F832F" />
+          <!-- Subtle Inner Fold Shadow -->
+          <polygon points="0,212 160,96 320,212" fill="#4D5C1E" opacity="0.32" />
+          <!-- Bottom Pocket Flap (#798E34) -->
+          <polygon points="0,212 160,101 320,212" fill="#798E34" />
+          <!-- Paper Seam Highlight -->
+          <polyline
+            points="0,212 160,101 320,212"
+            fill="none"
+            stroke="#91A843"
+            stroke-width="1.2"
+          />
+        </svg>
+
+        <!-- Top Triangular Closing Flap -->
+        <div class="envelope-flap absolute inset-x-0 top-0 h-[126px] z-[4] pointer-events-none">
+          <svg viewBox="0 0 320 126" class="w-full h-full overflow-visible" aria-hidden="true">
+            <!-- Flap Drop Shadow -->
+            <polygon points="2,2 160,121 318,2" fill="#44521A" opacity="0.32" />
+            <!-- Main Olive Top Flap -->
+            <polygon points="0,0 160,117 320,0" fill="#6D802D" stroke="#5B6C24" stroke-width="1" />
+          </svg>
+        </div>
+
+        <!-- Round Pastel-Pink Wax Seal (#F3A6BC) & Baby's-Breath Flower Sprig -->
+        <div
+          class="wax-seal-group absolute left-1/2 top-[53%] -translate-x-1/2 -translate-y-1/2 z-[5] pointer-events-none"
+        >
+          <svg width="96" height="96" viewBox="0 0 96 96" class="overflow-visible" aria-hidden="true">
+            <!-- Tiny White Baby's-Breath Stems Tucked Behind Seal -->
+            <g stroke="#FFFAF5" stroke-width="1.35" fill="none" stroke-linecap="round">
+              <path d="M48 36 C54 22, 62 14, 71 9" />
+              <path d="M55 24 C61 20, 68 19, 74 20" />
+              <path d="M52 28 C51 20, 53 13, 57 7" />
+              <path d="M60 18 C64 13, 66 9, 66 5" />
+            </g>
+            <!-- Tiny White Baby's-Breath Blossoms -->
+            <g fill="#FFFAF5">
+              <circle cx="71" cy="9" r="2.7" />
+              <circle cx="74.5" cy="11" r="1.8" opacity="0.92" />
+              <circle cx="66" cy="5.5" r="2.3" />
+              <circle cx="57" cy="7.5" r="2.5" />
+              <circle cx="54.5" cy="10" r="1.7" />
+              <circle cx="74" cy="20" r="2.4" />
+              <circle cx="69" cy="17.5" r="1.9" />
+              <circle cx="63" cy="14" r="2.1" />
+              <circle cx="58.5" cy="23.5" r="1.8" />
+            </g>
+
+            <!-- Wax Seal Shadow -->
+            <circle cx="48" cy="51" r="21" fill="#3B4716" opacity="0.34" />
+            <!-- Organic Wavy Pastel-Pink Wax Seal (#F3A6BC) -->
+            <path
+              d="M48 27 C53 26.5, 58 28.5, 62.5 31.5 C66.5 34.5, 69.5 39, 70 44.5 C70.5 50, 69 55.5, 65.5 60 C62 64.5, 56.5 68, 50.5 68.5 C44.5 69, 38.5 67, 34 63 C29.5 59, 26.5 53.5, 26.5 47.5 C26.5 41.5, 29.5 36, 34 32 C38.5 28.5, 43 27.5, 48 27 Z"
+              fill="#F3A6BC"
+            />
+            <!-- Embossed Inner Wax Rim -->
+            <circle cx="48" cy="48" r="16.5" fill="none" stroke="#D87292" stroke-width="1.6" />
+            <circle cx="48" cy="48" r="15.3" fill="none" stroke="#FFE0E9" stroke-width="1" opacity="0.85" />
+            <!-- Crisp White Heart Embossed in Center -->
+            <path
+              d="M48 56.2 C48 56.2 38.5 50.2 38.5 44.2 C38.5 41.1 40.9 38.8 43.8 38.8 C45.6 38.8 47.2 39.8 48 41.2 C48.8 39.8 50.4 38.8 52.2 38.8 C55.1 38.8 57.5 41.1 57.5 44.2 C57.5 50.2 48 56.2 48 56.2 Z"
+              fill="#FFFAF5"
+            />
+          </svg>
+        </div>
+      </button>
+
+      <!-- Curved Hand-Drawn White SVG Arrow & Handwritten Prompt -->
+      <div class="mt-6 sm:mt-7 flex items-center gap-2 select-none">
+        <svg
+          width="34"
+          height="34"
+          viewBox="0 0 36 36"
+          fill="none"
+          class="text-creamWhite/95 -mt-3"
+          aria-hidden="true"
+        >
+          <path
+            d="M27 29 C16 29, 10 21, 11 8"
+            stroke="currentColor"
+            stroke-width="1.7"
+            stroke-linecap="round"
+          />
+          <path
+            d="M6.5 12.5 L11 7.5 L15.5 12.5"
+            stroke="currentColor"
+            stroke-width="1.7"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+        </svg>
+        <p id="envelope-hint" class="font-handNote text-xl sm:text-2xl text-creamWhite tracking-wide">
+          tap the envelope to open
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       REVEALED CONTENT WRAPPER (SECTIONS 2 & 3)
+       ======================================================================== -->
+  <main id="surprise-content" class="hidden opacity-0 transition-opacity duration-700">
+
+    <!-- ======================================================================
+         SECTION 2: DRIPPING PINK ICING, DIE-CUT PORTRAIT STICKER & TYPEWRITER LETTER
+         ====================================================================== -->
+    <section id="section-letter" class="relative w-full bg-oliveMoss paper-grain pb-20 sm:pb-28">
+      <!-- Seamless Full-Width SVG Dripping Pink Icing Border (#D87292 + Glossy White Highlights) -->
+      <div class="w-full overflow-hidden leading-none select-none -mt-[1px]">
+        <svg
+          viewBox="0 0 1440 135"
+          preserveAspectRatio="none"
+          class="w-full h-[68px] sm:h-[96px] md:h-[120px] block"
+          aria-hidden="true"
+        >
+          <!-- Soft Pastel Rim Under-Glow (#F3A6BC) -->
+          <path
+            d="M0,0 L1440,0 L1440,34
+               C1422,34 1418,74 1406,74 C1394,74 1390,34 1368,34
+               C1346,34 1340,56 1328,56 C1316,56 1310,32 1282,32
+               C1254,32 1248,96 1234,96 C1220,96 1214,34 1184,34
+               C1154,34 1146,62 1134,62 C1122,62 1114,30 1082,30
+               C1050,30 1044,114 1029,114 C1014,114 1008,34 974,34
+               C940,34 934,68 921,68 C908,68 900,32 866,32
+               C832,32 825,86 811,86 C797,86 790,30 755,30
+               C720,30 714,118 699,118 C684,118 678,34 644,34
+               C610,34 602,64 589,64 C576,64 568,30 534,30
+               C500,30 494,92 479,92 C464,92 458,34 422,34
+               C386,34 380,60 367,60 C354,60 346,30 310,30
+               C274,30 268,104 253,104 C238,104 232,34 196,34
+               C160,34 154,72 141,72 C128,72 120,30 84,30
+               C52,30 46,84 33,84 C20,84 14,34 0,34 Z"
+            fill="#F3A6BC"
+          />
+          <!-- Main Dusty Rose Dripping Icing (#D87292) -->
+          <path
+            d="M0,0 L1440,0 L1440,26
+               C1423,26 1418,64 1406,64 C1394,64 1389,26 1368,26
+               C1347,26 1340,46 1328,46 C1316,46 1309,24 1282,24
+               C1255,24 1248,86 1234,86 C1220,86 1213,26 1184,26
+               C1155,26 1146,52 1134,52 C1122,52 1113,22 1082,22
+               C1051,22 1044,104 1029,104 C1014,104 1007,26 974,26
+               C941,26 934,58 921,58 C908,58 899,24 866,24
+               C833,24 825,76 811,76 C797,76 789,22 755,22
+               C721,22 714,108 699,108 C684,108 677,26 644,26
+               C611,26 602,54 589,54 C576,54 567,22 534,22
+               C501,22 494,82 479,82 C464,82 457,26 422,26
+               C387,26 380,50 367,50 C354,50 345,22 310,22
+               C275,22 268,94 253,94 C238,94 231,26 196,26
+               C161,26 154,62 141,62 C128,62 119,22 84,22
+               C53,22 46,74 33,74 C20,74 13,26 0,26 Z"
+            fill="#D87292"
+          />
+          <!-- Glossy White Specular Highlights Inside Drips -->
+          <g fill="#FFFFFF" opacity="0.82">
+            <rect x="29" y="54" width="3.8" height="15" rx="1.9" />
+            <rect x="249" y="68" width="4.2" height="20" rx="2.1" />
+            <rect x="475" y="60" width="4" height="17" rx="2" />
+            <rect x="695" y="80" width="4.2" height="22" rx="2.1" />
+            <rect x="807" y="56" width="3.8" height="16" rx="1.9" />
+            <rect x="1025" y="76" width="4.2" height="21" rx="2.1" />
+            <rect x="1230" y="62" width="4" height="18" rx="2" />
+          </g>
+        </svg>
+      </div>
+
+      <!-- Content Container -->
+      <div class="max-w-3xl mx-auto px-6 sm:px-10 pt-6 sm:pt-10">
+
+        <!-- Hero Header Row: Die-Cut Character Sticker + Stacked "HAPPY\nBIRTHDAY" -->
+        <div class="flex flex-col md:flex-row items-center justify-center gap-6 sm:gap-10 md:gap-12 mb-10 sm:mb-14">
+
+          <!-- Left: Pure-Vector Die-Cut Character Sticker + 3 Glossy Pastel Balloons -->
+          <div
+            class="sticker-container relative w-[275px] h-[275px] sm:w-[305px] sm:h-[305px] shrink-0 select-none"
+          >
+            <svg
+              viewBox="0 0 340 340"
+              class="w-full h-full overflow-visible"
+              role="img"
+              aria-label="Die-cut birthday sticker portrait of a young Indonesian woman with long straight jet-black hair, wispy bangs, dark brown eyes, and sweet smile wearing a tilted royal-blue polka-dot party hat surrounded by three floating balloons"
+            >
+              <defs>
+                <!-- True Thick Crisp White Die-Cut Sticker Outline + Drop Shadow Filter -->
+                <filter id="dieCutStickerFilter" x="-25%" y="-25%" width="150%" height="150%">
+                  <feMorphology in="SourceAlpha" operator="dilate" radius="6.5" result="dilated" />
+                  <feFlood flood-color="#FFFFFF" result="whiteFill" />
+                  <feComposite in="whiteFill" in2="dilated" operator="in" result="whiteStickerEdge" />
+                  <feDropShadow
+                    in="whiteStickerEdge"
+                    dx="0"
+                    dy="8"
+                    stdDeviation="6.5"
+                    flood-color="#252E0D"
+                    flood-opacity="0.38"
+                    result="stickerWithShadow"
+                  />
+                  <feMerge>
+                    <feMergeNode in="stickerWithShadow" />
+                    <feMergeNode in="SourceGraphic" />
+                  </feMerge>
+                </filter>
+
+                <!-- Warm Medium-Tan Skin Gradient -->
+                <linearGradient id="skinTone" x1="0.2" y1="0" x2="0.8" y2="1">
+                  <stop offset="0%" stop-color="#ECB998" />
+                  <stop offset="55%" stop-color="#E19F7B" />
+                  <stop offset="100%" stop-color="#CE8663" />
+                </linearGradient>
+
+                <!-- Soft Rosy Cheek Blush Gradient -->
+                <radialGradient id="cheekBlush" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stop-color="#E37583" stop-opacity="0.52" />
+                  <stop offset="100%" stop-color="#E37583" stop-opacity="0" />
+                </radialGradient>
+
+                <!-- Royal Blue Party Hat Cone Gradient (#4A77D4) -->
+                <linearGradient id="hatBlue" x1="0" y1="0" x2="1" y2="0.4">
+                  <stop offset="0%" stop-color="#658EE3" />
+                  <stop offset="55%" stop-color="#4A77D4" />
+                  <stop offset="100%" stop-color="#355EB3" />
+                </linearGradient>
+
+                <!-- Three Glossy Balloon Gradients: Golden-Orange (#F39C38), Coral-Pink (#EE7968), Blush-Pink (#F4A4B8) -->
+                <radialGradient id="balloonGoldGrad" cx="34%" cy="28%" r="68%">
+                  <stop offset="0%" stop-color="#FFD08A" />
+                  <stop offset="55%" stop-color="#F39C38" />
+                  <stop offset="100%" stop-color="#C97316" />
+                </radialGradient>
+                <radialGradient id="balloonCoralGrad" cx="34%" cy="28%" r="68%">
+                  <stop offset="0%" stop-color="#FFB4A8" />
+                  <stop offset="55%" stop-color="#EE7968" />
+                  <stop offset="100%" stop-color="#C44E3D" />
+                </radialGradient>
+                <radialGradient id="balloonBlushGrad" cx="34%" cy="28%" r="68%">
+                  <stop offset="0%" stop-color="#FFE0E9" />
+                  <stop offset="55%" stop-color="#F4A4B8" />
+                  <stop offset="100%" stop-color="#D46D89" />
+                </radialGradient>
+
+                <!-- Clip path for Party Hat Polka Dots -->
+                <clipPath id="hatConeClip">
+                  <polygon points="154,20 107,131 209,122" />
+                </clipPath>
+              </defs>
+
+              <!-- ============================================================
+                   1. GOLDEN-ORANGE BALLOON (#F39C38) — TOP LEFT
+                   ============================================================ -->
+              <g class="balloon-one">
+                <!-- Curly White String -->
+                <path
+                  d="M60 132 C49 152, 69 170, 58 190 C49 207, 68 224, 66 244"
+                  fill="none"
+                  stroke="#FFFAF5"
+                  stroke-width="1.75"
+                  stroke-linecap="round"
+                  opacity="0.92"
+                />
+                <g transform="translate(56, 96) rotate(-14)">
+                  <polygon points="-4,34 4,34 0,28" fill="#C97316" />
+                  <ellipse cx="0" cy="0" rx="24" ry="30" fill="url(#balloonGoldGrad)" />
+                  <path
+                    d="M-13 -12 C-13 -19, -7 -23, -2 -23"
+                    fill="none"
+                    stroke="#FFFFFF"
+                    stroke-width="2.6"
+                    stroke-linecap="round"
+                    opacity="0.82"
+                  />
+                </g>
+              </g>
+
+              <!-- ============================================================
+                   2. CORAL-PINK BALLOON (#EE7968) — BOTTOM LEFT
+                   ============================================================ -->
+              <g class="balloon-two">
+                <!-- Curly White String -->
+                <path
+                  d="M46 212 C37 229, 55 245, 48 263 C42 278, 59 292, 65 304"
+                  fill="none"
+                  stroke="#FFFAF5"
+                  stroke-width="1.75"
+                  stroke-linecap="round"
+                  opacity="0.92"
+                />
+                <g transform="translate(40, 178) rotate(-22)">
+                  <polygon points="-4,32 4,32 0,26" fill="#C44E3D" />
+                  <ellipse cx="0" cy="0" rx="22" ry="28" fill="url(#balloonCoralGrad)" />
+                  <path
+                    d="M-12 -11 C-12 -17, -6 -21, -2 -21"
+                    fill="none"
+                    stroke="#FFFFFF"
+                    stroke-width="2.4"
+                    stroke-linecap="round"
+                    opacity="0.78"
+                  />
+                </g>
+              </g>
+
+              <!-- ============================================================
+                   3. BLUSH-PINK BALLOON (#F4A4B8) — TOP RIGHT
+                   ============================================================ -->
+              <g class="balloon-three">
+                <!-- Curly White String -->
+                <path
+                  d="M282 146 C293 166, 273 185, 283 206 C291 224, 273 242, 267 262"
+                  fill="none"
+                  stroke="#FFFAF5"
+                  stroke-width="1.75"
+                  stroke-linecap="round"
+                  opacity="0.92"
+                />
+                <g transform="translate(286, 110) rotate(15)">
+                  <polygon points="-4,34 4,34 0,28" fill="#D46D89" />
+                  <ellipse cx="0" cy="0" rx="24" ry="30" fill="url(#balloonBlushGrad)" />
+                  <path
+                    d="M-13 -12 C-13 -19, -7 -23, -2 -23"
+                    fill="none"
+                    stroke="#FFFFFF"
+                    stroke-width="2.6"
+                    stroke-linecap="round"
+                    opacity="0.82"
+                  />
+                </g>
+              </g>
+
+              <!-- ============================================================
+                   CHARACTER DIE-CUT STICKER PORTRAIT (FILTERED WHITE OUTLINE)
+                   ============================================================ -->
+              <g class="sticker-bob" filter="url(#dieCutStickerFilter)">
+                <g transform="translate(10, 6)">
+
+                  <!-- Back Layer of Long Straight Jet-Black Hair (#161315) -->
+                  <path
+                    d="M104,124
+                       C86,146 80,180 82,224
+                       C83,252 87,276 93,294
+                       C100,278 106,258 110,242
+                       L210,242
+                       C214,260 219,282 227,302
+                       C234,276 238,246 238,218
+                       C239,174 231,142 208,124 Z"
+                    fill="#161315"
+                  />
+
+                  <!-- Warm Medium-Tan Face Contour -->
+                  <path
+                    d="M105,148
+                       C103,176 105,210 114,236
+                       C124,264 141,282 160,282
+                       C179,282 196,264 206,236
+                       C215,210 217,176 215,148
+                       C213,124 190,112 160,112
+                       C130,112 107,124 105,148 Z"
+                    fill="url(#skinTone)"
+                  />
+
+                  <!-- Soft Forehead Highlight & Rosy Cheeks -->
+                  <ellipse cx="163" cy="145" rx="22" ry="15" fill="#F7CEB3" opacity="0.45" />
+                  <ellipse cx="126" cy="214" rx="18" ry="12" fill="url(#cheekBlush)" />
+                  <ellipse cx="194" cy="214" rx="18" ry="12" fill="url(#cheekBlush)" />
+
+                  <!-- Soft Natural Dark Eyebrows -->
+                  <path
+                    d="M118,178 C126,173 138,174 147,179"
+                    fill="none"
+                    stroke="#281E1D"
+                    stroke-width="3.2"
+                    stroke-linecap="round"
+                    opacity="0.86"
+                  />
+                  <path
+                    d="M173,179 C182,174 194,173 202,178"
+                    fill="none"
+                    stroke="#281E1D"
+                    stroke-width="3.2"
+                    stroke-linecap="round"
+                    opacity="0.86"
+                  />
+
+                  <!-- Big Expressive Dark Brown Left Eye with White Catchlights -->
+                  <g transform="translate(133, 192)">
+                    <path d="M-13,-6 C-6,-11 6,-11 13,-5" fill="none" stroke="#B67859" stroke-width="1.4" stroke-linecap="round" />
+                    <ellipse cx="0" cy="0" rx="13.5" ry="9.4" fill="#FFFDFB" />
+                    <circle cx="0.5" cy="0" r="7.8" fill="#231512" />
+                    <circle cx="0.5" cy="0" r="4.2" fill="#0E0807" />
+                    <path d="M-14,0 C-10,-9.5 9,-9.5 14,0.5" fill="none" stroke="#181211" stroke-width="2.6" stroke-linecap="round" />
+                    <circle cx="-2.3" cy="-2.5" r="2.3" fill="#FFFFFF" />
+                    <circle cx="3.1" cy="2.1" r="1.05" fill="#FFFFFF" opacity="0.92" />
+                  </g>
+
+                  <!-- Big Expressive Dark Brown Right Eye with White Catchlights -->
+                  <g transform="translate(187, 192)">
+                    <path d="M-13,-5 C-6,-11 6,-11 13,-6" fill="none" stroke="#B67859" stroke-width="1.4" stroke-linecap="round" />
+                    <ellipse cx="0" cy="0" rx="13.5" ry="9.4" fill="#FFFDFB" />
+                    <circle cx="-0.5" cy="0" r="7.8" fill="#231512" />
+                    <circle cx="-0.5" cy="0" r="4.2" fill="#0E0807" />
+                    <path d="M-14,0.5 C-9,-9.5 10,-9.5 14,0" fill="none" stroke="#181211" stroke-width="2.6" stroke-linecap="round" />
+                    <circle cx="-2.6" cy="-2.5" r="2.3" fill="#FFFFFF" />
+                    <circle cx="2.7" cy="2.1" r="1.05" fill="#FFFFFF" opacity="0.92" />
+                  </g>
+
+                  <!-- Delicate Nose Bridge & Tip -->
+                  <path
+                    d="M159,194 L157.5,215"
+                    fill="none"
+                    stroke="#F3C6AA"
+                    stroke-width="2.4"
+                    stroke-linecap="round"
+                    opacity="0.72"
+                  />
+                  <path
+                    d="M153,219 C156,222 164,222 167,219"
+                    fill="none"
+                    stroke="#BC7C5C"
+                    stroke-width="1.8"
+                    stroke-linecap="round"
+                  />
+
+                  <!-- Sweet Closed-Lip Smile -->
+                  <g transform="translate(160, 242)">
+                    <path
+                      d="M-19,-1 C-12,-5 -5,-5 0,-3 C5,-5 12,-5 19,-1 C11,1.5 -11,1.5 -19,-1 Z"
+                      fill="#CC6C78"
+                    />
+                    <path
+                      d="M-17,0 C-11,9.5 11,9.5 17,0 C9,1.5 -9,1.5 -17,0 Z"
+                      fill="#E58490"
+                    />
+                    <path
+                      d="M-20,-1.5 C-10,2.5 10,2.5 20,-1.5"
+                      fill="none"
+                      stroke="#91444E"
+                      stroke-width="1.6"
+                      stroke-linecap="round"
+                    />
+                    <ellipse cx="0" cy="4.2" rx="6.5" ry="1.6" fill="#F9B8C1" opacity="0.8" />
+                  </g>
+
+                  <!-- Navy Blue Collar with White Botanical Line-Art Pattern -->
+                  <g>
+                    <path
+                      d="M114,258 C132,277 188,277 206,258 L211,276 C188,289 132,289 109,276 Z"
+                      fill="#1B314B"
+                    />
+                    <path
+                      d="M126,269 C134,264 142,274 150,269 M170,269 C178,264 186,274 194,269"
+                      fill="none"
+                      stroke="#FFFAF5"
+                      stroke-width="1.4"
+                      stroke-linecap="round"
+                      opacity="0.88"
+                    />
+                  </g>
+
+                  <!-- Long Straight Side Locks Framing Her Face -->
+                  <path
+                    d="M156,114
+                       C125,116 101,136 93,176
+                       C87,210 88,252 94,292
+                       C101,266 106,230 109,192
+                       C113,156 128,130 156,114 Z"
+                    fill="#161315"
+                  />
+                  <path
+                    d="M161,114
+                       C192,116 216,136 224,176
+                       C230,212 230,258 225,302
+                       C217,272 212,232 209,192
+                       C205,156 190,130 161,114 Z"
+                    fill="#161315"
+                  />
+
+                  <!-- Glossy Hair Sheen Highlights -->
+                  <path
+                    d="M118,138 C111,154 106,174 104,196"
+                    fill="none"
+                    stroke="#3E353A"
+                    stroke-width="2.4"
+                    stroke-linecap="round"
+                    opacity="0.72"
+                  />
+                  <path
+                    d="M200,138 C207,154 212,174 214,196"
+                    fill="none"
+                    stroke="#3E353A"
+                    stroke-width="2.4"
+                    stroke-linecap="round"
+                    opacity="0.72"
+                  />
+
+                  <!-- Delicate Wispy See-Through Forehead Bangs / Strands -->
+                  <g fill="none" stroke="#1B1719" stroke-linecap="round">
+                    <path d="M156,116 C153,134 149,152 144,168" stroke-width="1.4" opacity="0.88" />
+                    <path d="M148,119 C138,136 129,156 122,176" stroke-width="1.55" opacity="0.84" />
+                    <path d="M164,118 C174,134 183,152 190,172" stroke-width="1.35" opacity="0.78" />
+                    <path d="M135,126 C123,147 115,174 112,204" stroke-width="1.45" opacity="0.82" />
+                  </g>
+
+                  <!-- Tilted Royal-Blue Cone Party Hat (#4A77D4) with Yellow Polka Dots (#F6D55C) -->
+                  <g>
+                    <!-- Tilted Royal Blue Cone -->
+                    <polygon points="154,20 107,131 209,122" fill="url(#hatBlue)" />
+
+                    <!-- Yellow Polka Dots (#F6D55C) -->
+                    <g clip-path="url(#hatConeClip)" fill="#F6D55C">
+                      <circle cx="154" cy="46" r="5" />
+                      <circle cx="139" cy="67" r="6" />
+                      <circle cx="170" cy="64" r="5.5" />
+                      <circle cx="127" cy="91" r="6.5" />
+                      <circle cx="156" cy="87" r="6.5" />
+                      <circle cx="185" cy="86" r="6" />
+                      <circle cx="116" cy="114" r="6.5" />
+                      <circle cx="143" cy="111" r="6.5" />
+                      <circle cx="172" cy="109" r="6.5" />
+                      <circle cx="198" cy="108" r="6" />
+                    </g>
+
+                    <!-- Scalloped Yellow-and-White Ruffle Brim -->
+                    <g>
+                      <circle cx="110" cy="130" r="7.5" fill="#F6D55C" />
+                      <circle cx="123.5" cy="129" r="7.5" fill="#FFFAF5" />
+                      <circle cx="137" cy="128" r="7.5" fill="#F6D55C" />
+                      <circle cx="150.5" cy="127" r="7.5" fill="#FFFAF5" />
+                      <circle cx="164" cy="125.5" r="7.5" fill="#F6D55C" />
+                      <circle cx="177.5" cy="124.5" r="7.5" fill="#FFFAF5" />
+                      <circle cx="191" cy="123.5" r="7.5" fill="#F6D55C" />
+                      <circle cx="204" cy="122.5" r="7" fill="#FFFAF5" />
+                    </g>
+
+                    <!-- Fluffy Yellow Pom-Pom on Top -->
+                    <g fill="#F6D55C">
+                      <circle cx="154" cy="18" r="9.5" />
+                      <circle cx="147" cy="16" r="5.5" />
+                      <circle cx="161" cy="16" r="5.5" />
+                      <circle cx="151" cy="11" r="5.5" />
+                      <circle cx="158" cy="11" r="5.5" />
+                      <circle cx="151" cy="14" r="3" fill="#FFF0A6" />
+                    </g>
+                  </g>
+
+                </g>
+              </g>
+            </svg>
+          </div>
+
+          <!-- Right: Bold White Stacked Rounded Display Text ('Fredoka' / 'Quicksand') -->
+          <div class="text-center md:text-left select-none">
+            <h2 class="font-displayRound font-bold text-5xl sm:text-6xl md:text-[64px] text-creamWhite tracking-[0.06em] leading-[1.08] uppercase drop-shadow-[0_3px_10px_rgba(37,46,13,0.28)]">
+              HAPPY
+              <span class="block mt-1">BIRTHDAY</span>
+            </h2>
+          </div>
+        </div>
+
+        <!-- Typewriter Birthday Letter Container ('Courier Prime', max-width 680px, line-height 1.85) -->
+        <article
+          id="letter-container"
+          class="max-w-[680px] mx-auto font-monoType text-[14.5px] sm:text-[15.5px] text-creamWhite leading-[1.85] tracking-[-0.01em] relative"
+        >
+          <!-- Discreet 'Skip typing' link/button in top-right corner -->
+          <div class="flex justify-end mb-3">
+            <button
+              id="skip-typing-btn"
+              type="button"
+              class="font-monoType text-xs text-creamWhite/80 hover:text-creamWhite underline decoration-creamWhite/45 hover:decoration-creamWhite underline-offset-4 transition-colors duration-200 cursor-pointer"
+            >
+              Skip typing
+            </button>
+          </div>
+
+          <div id="letter-body" class="space-y-6"></div>
+          <div id="letter-signoff" class="mt-8 text-right opacity-0 transition-opacity duration-700">
+            <p>With love,</p>
+            <p class="mt-1">someone who's glad you exist</p>
+          </div>
+        </article>
+
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         SECTION 3: DRIPPING OLIVE ICING & INTERACTIVE GLASS BOTTLE OF LITTLE NOTES
+         ====================================================================== -->
+    <section id="section-bottle" class="relative w-full bg-dustyRose paper-grain pb-28 sm:pb-36">
+      <!-- Full-Width SVG Dripping Olive-Green Icing Border (#6B7E30 with Glossy Highlights) -->
+      <div class="w-full overflow-hidden leading-none select-none -mt-[1px]">
+        <svg
+          viewBox="0 0 1440 135"
+          preserveAspectRatio="none"
+          class="w-full h-[68px] sm:h-[96px] md:h-[120px] block"
+          aria-hidden="true"
+        >
+          <!-- Brighter Olive Rim Layer -->
+          <path
+            d="M0,0 L1440,0 L1440,36
+               C1418,36 1412,78 1398,78 C1384,78 1378,34 1352,34
+               C1326,34 1320,62 1306,62 C1292,62 1284,30 1252,30
+               C1220,30 1214,102 1198,102 C1182,102 1176,34 1142,34
+               C1108,34 1102,68 1088,68 C1074,68 1066,30 1030,30
+               C994,30 988,116 972,116 C956,116 950,34 912,34
+               C874,34 868,72 854,72 C840,72 832,32 794,32
+               C756,32 750,94 734,94 C718,94 712,30 674,30
+               C636,30 630,118 614,118 C598,118 592,34 554,34
+               C516,34 510,66 496,66 C482,66 474,30 436,30
+               C398,30 392,98 376,98 C360,98 354,34 316,34
+               C278,34 272,64 258,64 C244,64 236,30 198,30
+               C160,30 154,108 138,108 C122,108 116,34 78,34
+               C46,34 40,76 26,76 C12,76 8,34 0,34 Z"
+            fill="#96AD46"
+          />
+          <!-- Main Olive Moss Dripping Icing (#6B7E30) -->
+          <path
+            d="M0,0 L1440,0 L1440,28
+               C1419,28 1412,68 1398,68 C1384,68 1377,26 1352,26
+               C1327,26 1320,52 1306,52 C1292,52 1283,22 1252,22
+               C1221,22 1214,92 1198,92 C1182,92 1175,26 1142,26
+               C1109,26 1102,58 1088,58 C1074,58 1065,22 1030,22
+               C995,22 988,106 972,106 C956,106 949,26 912,26
+               C875,26 868,62 854,62 C840,62 831,24 794,24
+               C757,24 750,84 734,84 C718,84 711,22 674,22
+               C637,22 630,108 614,108 C598,108 591,26 554,26
+               C517,26 510,56 496,56 C482,56 473,22 436,22
+               C399,22 392,88 376,88 C360,88 353,26 316,26
+               C279,26 272,54 258,54 C244,54 235,22 198,22
+               C161,22 154,98 138,98 C122,98 115,26 78,26
+               C47,26 40,66 26,66 C12,66 7,26 0,26 Z"
+            fill="#6B7E30"
+          />
+          <!-- Glossy Highlights Inside Olive Drips -->
+          <g fill="#D5E884" opacity="0.72">
+            <rect x="134" y="68" width="4" height="19" rx="2" />
+            <rect x="372" y="62" width="3.8" height="16" rx="1.9" />
+            <rect x="610" y="78" width="4" height="20" rx="2" />
+            <rect x="730" y="58" width="3.5" height="16" rx="1.75" />
+            <rect x="968" y="76" width="4" height="20" rx="2" />
+            <rect x="1194" y="64" width="3.8" height="17" rx="1.9" />
+          </g>
+        </svg>
+      </div>
+
+      <!-- Bottle Section Heading & Subtext -->
+      <div class="max-w-2xl mx-auto px-5 pt-6 sm:pt-10 text-center">
+        <h2 class="font-serifEditorial font-normal text-3xl sm:text-4xl md:text-[42px] text-creamWhite tracking-tight drop-shadow-[0_2px_8px_rgba(115,35,58,0.18)]">
+          Little notes, just for you
+        </h2>
+        <p class="font-monoType text-xs sm:text-sm text-creamWhite/95 mt-2.5 tracking-wide">
+          give it a little shake, or tap them one by one.
+        </p>
+
+        <!-- Collected Notes Counter Pill -->
+        <div class="mt-3.5 inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-creamWhite/15 border border-creamWhite/30 font-monoType text-[11px] text-creamWhite">
+          <span id="notes-opened-count">0 / 9</span>
+          <span>little notes opened</span>
+        </div>
+
+        <!-- Centered Translucent Glass Bottle with Olive-Green Cork Cap (#6B7E30) -->
+        <div class="mt-7 sm:mt-9 flex flex-col items-center">
+          <div
+            id="bottle-assembly"
+            class="relative w-[224px] h-[386px] select-none flex flex-col items-center"
+          >
+            <!-- Olive-Green Cork Cap (#6B7E30) -->
+            <div class="relative z-20 flex flex-col items-center">
+              <div class="w-[64px] h-[23px] bg-oliveMoss rounded-t-[7px] rounded-b-[3px] border border-[#526223] shadow-sm relative overflow-hidden">
+                <div class="absolute inset-x-0 top-0 h-[4px] bg-[#96AD46]/65"></div>
+              </div>
+              <!-- Frosted Glass Rim -->
+              <div class="w-[72px] h-[9px] bg-white/35 border border-white/60 rounded-full -mt-[2px] backdrop-blur-[2px]"></div>
+            </div>
+
+            <!-- Glass Bottle Neck -->
+            <div
+              class="relative z-10 w-[58px] h-[44px] -mt-[2px] border-x-[2px] border-white/55 bg-gradient-to-r from-white/25 via-white/10 to-white/20 backdrop-blur-[1px]"
+            >
+              <!-- Vertical Specular Highlight on Neck -->
+              <div class="w-[5px] h-[32px] bg-white/50 rounded-full ml-2 mt-1.5"></div>
+            </div>
+
+            <!-- Translucent Rounded Glass Bottle Body -->
+            <div
+              id="bottle-glass"
+              title="Tap bottle to shake!"
+              class="relative z-10 w-[216px] h-[310px] -mt-[4px] rounded-t-[68px] rounded-b-[34px] border-[2.5px] border-white/60 bg-gradient-to-br from-white/28 via-white/10 to-white/20 shadow-[0_18px_36px_rgba(110,34,56,0.24),inset_0_0_26px_rgba(255,255,255,0.26)] cursor-pointer overflow-hidden"
+            >
+              <!-- Glossy Curved Left Glass Specular Highlight -->
+              <div
+                class="absolute left-3.5 top-10 w-[10px] h-[228px] rounded-full bg-gradient-to-b from-white/60 via-white/32 to-white/10 pointer-events-none z-20"
+              ></div>
+
+              <!-- Secondary Thin Right Rim Specular Highlight -->
+              <div
+                class="absolute right-2.5 top-14 w-[4px] h-[202px] rounded-full bg-white/28 pointer-events-none z-20"
+              ></div>
+
+              <!-- Thick Glass Base Reflection -->
+              <div
+                class="absolute inset-x-2 bottom-1.5 h-[14px] rounded-b-[28px] bg-white/25 border-t border-white/35 pointer-events-none z-20"
+              ></div>
+
+              <!-- 2D Physics Chamber for the 9 Interactive Note Tiles -->
+              <div
+                id="bottle-chamber"
+                class="absolute inset-x-[12px] top-[50px] bottom-[16px] z-10"
+                aria-label="Bottle containing 9 interactive birthday note tiles"
+              >
+                <!-- 9 Note Tiles are mounted & simulated by the 2D physics engine -->
+              </div>
+            </div>
+          </div>
+
+          <!-- Olive-Green Pill Button "Shake It!" -->
+          <button
+            id="shake-btn"
+            type="button"
+            class="mt-7 px-8 py-2.5 rounded-full bg-oliveMoss hover:bg-[#798E34] active:scale-95 text-creamWhite font-displayRound text-sm sm:text-base font-bold tracking-wide border border-[#8EA63E] shadow-[0_6px_18px_rgba(74,25,40,0.28)] transition-all duration-200 cursor-pointer"
+          >
+            Shake It!
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ========================================================================
+       SCRAPBOOK PAPER NOTE POPUP MODAL
+       ======================================================================== -->
+  <div
+    id="note-modal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="modal-title"
+    class="modal-backdrop fixed inset-0 z-[1100] bg-[#361520]/60 backdrop-blur-[3px] flex items-center justify-center p-5"
+  >
+    <div
+      class="modal-card relative w-full max-w-[390px] bg-creamWhite text-oliveDark rounded-[24px] px-7 pt-9 pb-7 shadow-[0_24px_50px_rgba(32,12,18,0.42)] border border-oliveMoss/20 text-center"
+    >
+      <!-- Tactile Pastel Washi Tape Strip -->
+      <div class="washi-tape" aria-hidden="true"></div>
+
+      <!-- Top-Right Close Button -->
+      <button
+        id="modal-close-btn"
+        type="button"
+        aria-label="Close note"
+        class="absolute top-3.5 right-3.5 w-9 h-9 rounded-full text-oliveDark/60 hover:text-oliveDark hover:bg-oliveMoss/10 flex items-center justify-center text-xl leading-none transition-colors cursor-pointer"
+      >
+        &times;
+      </button>
+
+      <!-- Centered Icon Badge -->
+      <div
+        id="modal-badge"
+        class="w-14 h-14 mx-auto rounded-2xl flex items-center justify-center shadow-sm mb-4"
+      ></div>
+
+      <!-- Bold Serif Title -->
+      <h3
+        id="modal-title"
+        class="font-serifEditorial font-bold text-2xl sm:text-[26px] text-oliveDark tracking-tight"
+      ></h3>
+
+      <!-- Heartfelt Monospace Mini-Wish -->
+      <p
+        id="modal-message"
+        class="font-monoType text-[13.5px] sm:text-[14px] text-oliveDark/90 leading-[1.75] mt-3.5 mb-7"
+      ></p>
+
+      <!-- Olive-Green "Shake It!" Pill CTA -->
+      <button
+        id="modal-shake-again-btn"
+        type="button"
+        class="px-7 py-2.5 rounded-full bg-oliveMoss hover:bg-[#798E34] active:scale-95 text-creamWhite font-displayRound text-xs sm:text-sm font-bold tracking-wide shadow-md transition-all duration-200 cursor-pointer"
+      >
+        Shake It!
+      </button>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       JAVASCRIPT: CONFETTI BURST, TYPEWRITER & 9-TILE 2D PHYSICS (100% SILENT)
+       ======================================================================== -->
+  <script>
+    (function () {
+      'use strict';
+
+      /* ----------------------------------------------------------------------
+         1. SOFT PASTEL CONFETTI BURST ON ENVELOPE OPEN
+         ---------------------------------------------------------------------- */
+      const confettiLayer = document.getElementById('confetti-layer');
+
+      function launchPastelConfetti(originX, originY) {
+        if (!confettiLayer) return;
+        const colors = ['#F3A6BC', '#FFE0E9', '#FFFAF5', '#F6D55C', '#798E34', '#EE7968'];
+        const count = 48;
+
+        for (let i = 0; i < count; i++) {
+          const piece = document.createElement('span');
+          piece.className = 'confetti-piece';
+
+          const size = 6 + Math.random() * 6;
+          const isCircle = Math.random() > 0.55;
+          piece.style.width = `${size}px`;
+          piece.style.height = isCircle ? `${size}px` : `${size * 0.6}px`;
+          piece.style.borderRadius = isCircle ? '9999px' : '2px';
+          piece.style.backgroundColor = colors[i % colors.length];
+          piece.style.left = `${originX}px`;
+          piece.style.top = `${originY}px`;
+          confettiLayer.appendChild(piece);
+
+          const angle = -Math.PI / 2 + (Math.random() - 0.5) * 2.2;
+          const velocity = 140 + Math.random() * 240;
+          const dx = Math.cos(angle) * velocity;
+          const dy = Math.sin(angle) * velocity - 40;
+          const rot = (Math.random() - 0.5) * 720;
+          const duration = 1100 + Math.random() * 650;
+
+          const anim = piece.animate(
+            [
+              { transform: 'translate3d(0, 0, 0) rotate(0deg) scale(0.7)', opacity: 1 },
+              {
+                transform: `translate3d(${dx * 0.65}px, ${dy}px, 0) rotate(${rot * 0.5}deg) scale(1)`,
+                opacity: 1,
+                offset: 0.45,
+              },
+              {
+                transform: `translate3d(${dx}px, ${dy + 220}px, 0) rotate(${rot}deg) scale(0.85)`,
+                opacity: 0,
+              },
+            ],
+            {
+              duration,
+              easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+              fill: 'forwards',
+            }
+          );
+
+          anim.onfinish = () => piece.remove();
+        }
+      }
+
+      /* ----------------------------------------------------------------------
+         2. TYPEWRITER BIRTHDAY LETTER ENGINE (EXACT TEXT + "Skip typing")
+         ---------------------------------------------------------------------- */
+      const letterParagraphs = [
+        'Dear you,',
+        'Happy birthday! Hari ini aku mau bilang terima kasih karena kamu udah lahir ke dunia ini. Seriously, dunia jadi tempat yang lebih seru dan lebih hangat karena ada kamu. Semoga di umur yang baru ini, kamu selalu sehat, bahagia, dan dikelilingi orang-orang yang tulus sayang sama kamu. May every day feel a little lighter than the last one.',
+        "Aku harap semua hal yang kamu usahain pelan-pelan jadi nyata. Kalau lagi capek, it's okay to rest. Kamu nggak harus kuat setiap saat, dan kamu udah melakukan yang terbaik.",
+        'Semoga tahun ini penuh dengan hal-hal kecil yang bikin kamu senyum: kopi enak, lagu favorit, dan kabar baik yang datang tanpa diduga. You deserve all of it, and more.',
+        'Aku tau nggak semua hari itu gampang. Ada hari yang rasanya berat banget, ada hari yang bikin kamu ragu sama diri sendiri. Tapi look at how far you\'ve come. Kamu udah ngelewatin banyak hal, dan kamu masih di sini, masih berusaha, masih baik hati. That\'s something to be proud of. Di umur yang baru ini, semoga kamu lebih berani mulai hal-hal yang kamu pengenin, lebih sayang sama diri sendiri, dan lebih sering bilang "aku pantas bahagia" tanpa merasa bersalah. Semoga rezekimu lancar, langkahmu dimudahkan, dan hatimu selalu tenang. Dan kalau suatu hari kamu merasa sendirian, inget aja: ada yang diam-diam doain kamu, ada yang selalu seneng lihat kamu bahagia. So keep going, okay?',
+        'Thank you for being you. Jangan pernah berubah jadi orang lain buat siapa pun, ya.',
+      ];
+
+      let typingStarted = false;
+      let typingFinished = false;
+      let typingTimeout = null;
+
+      const letterBodyEl = document.getElementById('letter-body');
+      const letterSignoffEl = document.getElementById('letter-signoff');
+      const skipTypingBtn = document.getElementById('skip-typing-btn');
+
+      function finishLetterImmediately() {
+        if (typingFinished) return;
+        typingFinished = true;
+        if (typingTimeout) {
+          clearTimeout(typingTimeout);
+          typingTimeout = null;
+        }
+        letterBodyEl.innerHTML = '';
+        letterParagraphs.forEach((text) => {
+          const p = document.createElement('p');
+          p.textContent = text;
+          letterBodyEl.appendChild(p);
+        });
+        letterSignoffEl.classList.remove('opacity-0');
+        skipTypingBtn.classList.add('hidden');
+      }
+
+      function startTypewriter() {
+        if (typingStarted) return;
+        typingStarted = true;
+
+        let pIdx = 0;
+        let charIdx = 0;
+        let currentP = document.createElement('p');
+        const cursor = document.createElement('span');
+        cursor.className = 'typewriter-cursor';
+        currentP.appendChild(cursor);
+        letterBodyEl.appendChild(currentP);
+
+        function typeStep() {
+          if (typingFinished) return;
+
+          if (pIdx >= letterParagraphs.length) {
+            typingFinished = true;
+            cursor.remove();
+            letterSignoffEl.classList.remove('opacity-0');
+            skipTypingBtn.classList.add('hidden');
+            return;
+          }
+
+          const currentText = letterParagraphs[pIdx];
+          if (charIdx < currentText.length) {
+            const ch = currentText[charIdx];
+            cursor.insertAdjacentText('beforebegin', ch);
+            charIdx++;
+
+            let delay = 18;
+            if (ch === '.' || ch === '!' || ch === '?') delay = 115;
+            else if (ch === ',') delay = 60;
+
+            typingTimeout = window.setTimeout(typeStep, delay);
+          } else {
+            pIdx++;
+            charIdx = 0;
+            if (pIdx < letterParagraphs.length) {
+              currentP = document.createElement('p');
+              currentP.appendChild(cursor);
+              letterBodyEl.appendChild(currentP);
+              typingTimeout = window.setTimeout(typeStep, 175);
+            } else {
+              typingFinished = true;
+              cursor.remove();
+              letterSignoffEl.classList.remove('opacity-0');
+              skipTypingBtn.classList.add('hidden');
+            }
+          }
+        }
+
+        typeStep();
+      }
+
+      skipTypingBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        finishLetterImmediately();
+      });
+
+      /* ----------------------------------------------------------------------
+         3. ENVELOPE OPEN INTERACTION, CONFETTI BURST & SMOOTH SCROLL REVEAL
+         ---------------------------------------------------------------------- */
+      const envelopeBtn = document.getElementById('envelope-btn');
+      const envelopeHint = document.getElementById('envelope-hint');
+      const surpriseContent = document.getElementById('surprise-content');
+      const sectionLetter = document.getElementById('section-letter');
+      let envelopeOpened = false;
+
+      envelopeBtn.addEventListener('click', () => {
+        const rect = envelopeBtn.getBoundingClientRect();
+        const centerX = rect.left + rect.width / 2;
+        const centerY = rect.top + rect.height / 2;
+
+        if (!envelopeOpened) {
+          envelopeOpened = true;
+          envelopeBtn.classList.add('opened');
+          envelopeHint.textContent = 'opening your surprise...';
+
+          // Burst soft pastel confetti from the wax seal
+          launchPastelConfetti(centerX, centerY);
+
+          // Reveal Section 2 & Section 3 smoothly
+          window.setTimeout(() => {
+            surpriseContent.classList.remove('hidden');
+            void surpriseContent.offsetWidth;
+            surpriseContent.classList.add('opacity-100');
+
+            initBottlePhysics();
+            sectionLetter.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            envelopeHint.textContent = 'scroll down to read';
+          }, 560);
+
+          // Begin typing out the letter
+          window.setTimeout(() => {
+            startTypewriter();
+          }, 950);
+        } else {
+          launchPastelConfetti(centerX, centerY);
+          sectionLetter.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      });
+
+      /* ----------------------------------------------------------------------
+         4. INTERACTIVE GLASS BOTTLE WITH 9 NOTE TILES & 2D PHYSICS ENGINE
+         ---------------------------------------------------------------------- */
+      // 9 tiles alternating olive-green (#6B7E30) and cream (#FAF6F0) with white borders
+      // Icons: heart, star, sparkle, gift, rainbow, flower, sun, envelope, clover
+      const notesData = [
+        {
+          id: 0,
+          title: 'Self-Love',
+          message: 'Be gentle with yourself this year. Kamu udah berjuang sejauh ini, and you deserve all the love you freely give to others.',
+          bg: '#FAF6F0',
+          fg: '#D87292',
+          icon: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor"><path d="M12 20.5s-7.5-4.7-7.5-10.2A4.7 4.7 0 0 1 9.2 5.6c1.6 0 3 .8 3.8 2 .8-1.2 2.2-2 3.8-2a4.7 4.7 0 0 1 4.7 4.7c0 5.5-7.5 10.2-7.5 10.2z"/></svg>`,
+        },
+        {
+          id: 1,
+          title: 'Big Dreams',
+          message: 'Semoga semua mimpi dan doa yang kamu simpan diam-diam di hati pelan-pelan terwujud di waktu yang paling indah.',
+          bg: '#6B7E30',
+          fg: '#FFFAF5',
+          icon: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5l2.8 5.8 6.4.9-4.6 4.5 1.1 6.3L12 17l-5.7 3 1.1-6.3-4.6-4.5 6.4-.9L12 2.5z"/></svg>`,
+        },
+        {
+          id: 2,
+          title: 'Your Sparkle',
+          message: 'Jangan pernah ngerasa kamu biasa aja—kehadiranmu bawa ketenangan dan kehangatan yang nggak tergantikan buat orang di sekitarmu.',
+          bg: '#FAF6F0',
+          fg: '#6B7E30',
+          icon: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l1.9 6.1L20 10l-6.1 1.9L12 18l-1.9-6.1L4 10l6.1-1.9L12 2zm7 13l.9 2.6L22.5 18.5l-2.6.9L19 22l-.9-2.6-2.6-.9 2.6-.9L19 15z"/></svg>`,
+        },
+        {
+          id: 3,
+          title: 'New Chapter',
+          message: 'May this new chapter bring unexpected blessings, warm surprises, and reasons to be proud of yourself every single day.',
+          bg: '#6B7E30',
+          fg: '#FFFAF5',
+          icon: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13"/><path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5A4.8 8 0 0 1 12 8a4.8 8 0 0 1 4.5-5 2.5 2.5 0 0 1 0 5"/></svg>`,
+        },
+        {
+          id: 4,
+          title: 'Brighter Skies',
+          message: 'Setelah hari-hari yang berat, pelangi selalu nunggu kamu. Keep going—hal-hal baik lagi jalan menuju ke arahmu.',
+          bg: '#FAF6F0',
+          fg: '#D87292',
+          icon: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M22 17a10 10 0 0 0-20 0"/><path d="M18 17a6 6 0 0 0-12 0"/><path d="M14 17a2 2 0 0 0-4 0"/></svg>`,
+        },
+        {
+          id: 5,
+          title: 'Keep Blooming',
+          message: 'Tumbuhlah dengan ritmemu sendiri. Nggak perlu buru-buru—you are blooming beautifully right where you are.',
+          bg: '#6B7E30',
+          fg: '#FFFAF5',
+          icon: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="6.5" r="2.8" opacity="0.88"/><circle cx="12" cy="17.5" r="2.8" opacity="0.88"/><circle cx="6.5" cy="12" r="2.8" opacity="0.88"/><circle cx="17.5" cy="12" r="2.8" opacity="0.88"/><circle cx="8.2" cy="8.2" r="2.4" opacity="0.72"/><circle cx="15.8" cy="15.8" r="2.4" opacity="0.72"/><circle cx="15.8" cy="8.2" r="2.4" opacity="0.72"/><circle cx="8.2" cy="15.8" r="2.4" opacity="0.72"/></svg>`,
+        },
+        {
+          id: 6,
+          title: 'Endless Sunshine',
+          message: 'May your smile stay bright and your heart stay light. Semoga kebahagiaan selalu nemuin jalan pulang ke hatimu.',
+          bg: '#FAF6F0',
+          fg: '#6B7E30',
+          icon: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4" fill="currentColor"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>`,
+        },
+        {
+          id: 7,
+          title: 'Little Reminders',
+          message: 'Kalau suatu hari kamu merasa capek atau ragu, baca lagi surat di atas ya—ada yang selalu bangga sama kamu.',
+          bg: '#6B7E30',
+          fg: '#FFFAF5',
+          icon: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><polyline points="3 7 12 13 21 7"/></svg>`,
+        },
+        {
+          id: 8,
+          title: 'Good Luck & Joy',
+          message: 'Semoga rezekimu lancar, langkahmu dimudahkan, dan banyak keberuntungan kecil yang bikin hari-harimu terasa ringan.',
+          bg: '#FAF6F0',
+          fg: '#6B7E30',
+          icon: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor"><path d="M12 12c-1.5-2.8-5-3.2-6.5-1.2-1.5 2-.5 5.2 2.5 5.2 1.8 0 3.2-1.3 4-4zm0 0c1.5-2.8 5-3.2 6.5-1.2 1.5 2 .5 5.2-2.5 5.2-1.8 0-3.2-1.3-4-4zm0 0c-2.8-1.5-3.2-5-1.2-6.5 2-1.5 5.2-.5 5.2 2.5 0 1.8-1.3 3.2-4 4zm0 0c2.8 1.5 3.2 5 1.2 6.5-2 1.5-5.2.5-5.2-2.5 0-1.8 1.3-3.2 4-4z"/><path d="M12 13v7" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>`,
+        },
+      ];
+
+      const bottleChamber = document.getElementById('bottle-chamber');
+      const bottleAssembly = document.getElementById('bottle-assembly');
+      const bottleGlass = document.getElementById('bottle-glass');
+      const shakeBtn = document.getElementById('shake-btn');
+      const notesOpenedCountEl = document.getElementById('notes-opened-count');
+
+      // 2D Physics Chamber Constants (188px wide x 240px tall)
+      const CHAMBER_W = 188;
+      const CHAMBER_H = 240;
+      const TILE_SIZE = 40;
+      const GRAVITY = 0.58;
+      const DAMPING = 0.44;
+      const FRICTION = 0.96;
+
+      let tileBodies = [];
+      let physicsRaf = null;
+      let physicsInitialized = false;
+      let lastOpenedNoteId = null;
+      let draggedBody = null;
+      let dragOffsetX = 0;
+      let dragOffsetY = 0;
+      let lastPointerX = 0;
+      let lastPointerY = 0;
+      let dragMovedDistance = 0;
+      const openedNoteIds = new Set();
+
+      function updateOpenedCounter() {
+        if (notesOpenedCountEl) {
+          notesOpenedCountEl.textContent = `${openedNoteIds.size} / ${notesData.length}`;
+        }
+      }
+
+      function markNoteAsOpened(noteId) {
+        openedNoteIds.add(noteId);
+        updateOpenedCounter();
+
+        const body = tileBodies.find((b) => b.id === noteId);
+        if (body && !body.el.classList.contains('opened-note')) {
+          body.el.classList.add('opened-note');
+          const badge = document.createElement('span');
+          badge.className = 'note-check-badge';
+          badge.setAttribute('aria-hidden', 'true');
+          badge.innerHTML = `<svg class="w-2.5 h-2.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>`;
+          body.el.appendChild(badge);
+        }
+      }
+
+      function initBottlePhysics() {
+        if (physicsInitialized) return;
+        physicsInitialized = true;
+
+        bottleChamber.innerHTML = '';
+        tileBodies = notesData.map((note, idx) => {
+          const el = document.createElement('button');
+          el.type = 'button';
+          el.className = 'note-tile';
+          el.setAttribute('aria-label', `Open note ${idx + 1}: ${note.title}`);
+          el.style.backgroundColor = note.bg;
+          el.style.color = note.fg;
+          el.style.border = '2px solid #FFFFFF';
+          el.style.touchAction = 'none';
+          el.innerHTML = note.icon;
+
+          // Natural 3x3 settled stack at bottom of bottle
+          const col = idx % 3;
+          const row = Math.floor(idx / 3);
+          const x = 18 + col * 52 + (row % 2 === 1 ? 10 : 0) + (Math.random() * 8 - 4);
+          const y = CHAMBER_H - TILE_SIZE - row * 41 - Math.random() * 5;
+          const angle = (Math.random() - 0.5) * 34;
+
+          const body = {
+            id: note.id,
+            el,
+            x,
+            y,
+            vx: 0,
+            vy: 0,
+            angle,
+            vAngle: 0,
+          };
+
+          // Support both pointer drag-and-toss and clean tap-to-open
+          el.addEventListener('pointerdown', (e) => {
+            e.stopPropagation();
+            el.setPointerCapture(e.pointerId);
+            const rect = bottleChamber.getBoundingClientRect();
+            draggedBody = body;
+            dragOffsetX = e.clientX - rect.left - body.x;
+            dragOffsetY = e.clientY - rect.top - body.y;
+            lastPointerX = e.clientX;
+            lastPointerY = e.clientY;
+            dragMovedDistance = 0;
+            body.vx = 0;
+            body.vy = 0;
+            body.vAngle = 0;
+          });
+
+          el.addEventListener('pointermove', (e) => {
+            if (draggedBody !== body) return;
+            const rect = bottleChamber.getBoundingClientRect();
+            const dx = e.clientX - lastPointerX;
+            const dy = e.clientY - lastPointerY;
+            dragMovedDistance += Math.hypot(dx, dy);
+            lastPointerX = e.clientX;
+            lastPointerY = e.clientY;
+
+            body.x = Math.max(0, Math.min(CHAMBER_W - TILE_SIZE, e.clientX - rect.left - dragOffsetX));
+            body.y = Math.max(0, Math.min(CHAMBER_H - TILE_SIZE, e.clientY - rect.top - dragOffsetY));
+            body.vx = Math.max(-14, Math.min(14, dx * 0.75));
+            body.vy = Math.max(-14, Math.min(14, dy * 0.75));
+            body.vAngle = dx * 0.4;
+          });
+
+          el.addEventListener('pointerup', (e) => {
+            if (draggedBody !== body) return;
+            if (el.hasPointerCapture(e.pointerId)) {
+              el.releasePointerCapture(e.pointerId);
+            }
+            const wasTap = dragMovedDistance < 6;
+            draggedBody = null;
+            if (wasTap) {
+              openNoteModal(note.id);
+            }
+          });
+
+          el.addEventListener('pointercancel', () => {
+            if (draggedBody === body) {
+              draggedBody = null;
+            }
+          });
+
+          bottleChamber.appendChild(el);
+          return body;
+        });
+
+        renderTilePositions();
+        startPhysicsLoop();
+      }
+
+      function renderTilePositions() {
+        for (let i = 0; i < tileBodies.length; i++) {
+          const b = tileBodies[i];
+          b.el.style.transform = `translate3d(${b.x.toFixed(1)}px, ${b.y.toFixed(1)}px, 0) rotate(${b.angle.toFixed(1)}deg)`;
+        }
+      }
+
+      function stepPhysics() {
+        let activeMotion = false;
+
+        for (let i = 0; i < tileBodies.length; i++) {
+          const b = tileBodies[i];
+          if (b === draggedBody) {
+            activeMotion = true;
+            continue;
+          }
+
+          b.vy += GRAVITY;
+          b.x += b.vx;
+          b.y += b.vy;
+          b.angle += b.vAngle;
+
+          // Floor collision
+          const maxY = CHAMBER_H - TILE_SIZE;
+          if (b.y > maxY) {
+            b.y = maxY;
+            if (Math.abs(b.vy) > 1.1) {
+              b.vy = -b.vy * DAMPING;
+            } else {
+              b.vy = 0;
+            }
+            b.vx *= 0.85;
+            b.vAngle *= 0.8;
+          }
+
+          // Ceiling collision
+          if (b.y < 0) {
+            b.y = 0;
+            b.vy = Math.abs(b.vy) * 0.45;
+          }
+
+          // Left & Right glass walls
+          const maxX = CHAMBER_W - TILE_SIZE;
+          if (b.x < 0) {
+            b.x = 0;
+            b.vx = Math.abs(b.vx) * 0.55;
+            b.vAngle = (Math.random() - 0.5) * 8;
+          } else if (b.x > maxX) {
+            b.x = maxX;
+            b.vx = -Math.abs(b.vx) * 0.55;
+            b.vAngle = (Math.random() - 0.5) * 8;
+          }
+
+          b.vx *= FRICTION;
+          b.vAngle *= 0.93;
+
+          if (Math.abs(b.vx) > 0.08 || Math.abs(b.vy) > 0.08 || Math.abs(b.vAngle) > 0.1) {
+            activeMotion = true;
+          }
+        }
+
+        // Tile-to-tile elastic collision/separation so all 9 tiles stack cleanly
+        const minDist = TILE_SIZE * 0.9;
+        for (let i = 0; i < tileBodies.length; i++) {
+          for (let j = i + 1; j < tileBodies.length; j++) {
+            const a = tileBodies[i];
+            const b = tileBodies[j];
+            const dx = b.x - a.x;
+            const dy = b.y - a.y;
+            const dist = Math.hypot(dx, dy);
+
+            if (dist > 0.01 && dist < minDist) {
+              const overlap = (minDist - dist) * 0.5;
+              const nx = dx / dist;
+              const ny = dy / dist;
+
+              a.x -= nx * overlap;
+              a.y -= ny * overlap;
+              b.x += nx * overlap;
+              b.y += ny * overlap;
+
+              a.x = Math.max(0, Math.min(CHAMBER_W - TILE_SIZE, a.x));
+              b.x = Math.max(0, Math.min(CHAMBER_W - TILE_SIZE, b.x));
+              a.y = Math.max(0, Math.min(CHAMBER_H - TILE_SIZE, a.y));
+              b.y = Math.max(0, Math.min(CHAMBER_H - TILE_SIZE, b.y));
+
+              if (activeMotion) {
+                a.vx -= nx * 0.36;
+                b.vx += nx * 0.36;
+              }
+            }
+          }
+        }
+
+        renderTilePositions();
+        physicsRaf = window.requestAnimationFrame(stepPhysics);
+      }
+
+      function startPhysicsLoop() {
+        if (physicsRaf) cancelAnimationFrame(physicsRaf);
+        physicsRaf = window.requestAnimationFrame(stepPhysics);
+      }
+
+      function shakeBottleAndTumbleTiles() {
+        if (!physicsInitialized) initBottlePhysics();
+
+        bottleAssembly.classList.remove('bottle-shaking');
+        void bottleAssembly.offsetWidth;
+        bottleAssembly.classList.add('bottle-shaking');
+
+        tileBodies.forEach((b) => {
+          b.vy = -(10 + Math.random() * 8.5);
+          b.vx = (Math.random() - 0.5) * 11.5;
+          b.vAngle = (Math.random() - 0.5) * 28;
+        });
+      }
+
+      shakeBtn.addEventListener('click', shakeBottleAndTumbleTiles);
+      bottleGlass.addEventListener('click', shakeBottleAndTumbleTiles);
+
+      /* ----------------------------------------------------------------------
+         5. SCRAPBOOK PAPER NOTE POPUP MODAL LOGIC
+         ---------------------------------------------------------------------- */
+      const noteModal = document.getElementById('note-modal');
+      const modalBadge = document.getElementById('modal-badge');
+      const modalTitle = document.getElementById('modal-title');
+      const modalMessage = document.getElementById('modal-message');
+      const modalCloseBtn = document.getElementById('modal-close-btn');
+      const modalShakeAgainBtn = document.getElementById('modal-shake-again-btn');
+
+      function openNoteModal(noteId) {
+        const note = notesData.find((n) => n.id === noteId) || notesData[0];
+        lastOpenedNoteId = note.id;
+
+        markNoteAsOpened(note.id);
+
+        modalBadge.style.backgroundColor = note.bg;
+        modalBadge.style.color = note.fg;
+        modalBadge.style.border = '2px solid #D87292';
+        modalBadge.innerHTML = note.icon;
+
+        modalTitle.textContent = note.title;
+        modalMessage.textContent = note.message;
+
+        noteModal.classList.add('open');
+      }
+
+      function closeNoteModal() {
+        noteModal.classList.remove('open');
+      }
+
+      modalCloseBtn.addEventListener('click', closeNoteModal);
+
+      noteModal.addEventListener('click', (e) => {
+        if (e.target === noteModal) {
+          closeNoteModal();
+        }
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && noteModal.classList.contains('open')) {
+          closeNoteModal();
+        }
+      });
+
+      modalShakeAgainBtn.addEventListener('click', () => {
+        closeNoteModal();
+        shakeBottleAndTumbleTiles();
+
+        const unopened = notesData.filter((n) => !openedNoteIds.has(n.id));
+        const pool = unopened.length > 0 ? unopened : notesData.filter((n) => n.id !== lastOpenedNoteId);
+        const randomNote = pool[Math.floor(Math.random() * pool.length)];
+
+        window.setTimeout(() => {
+          openNoteModal(randomNote.id);
+        }, 760);
+      });
+    })();
+  </script>
+</body>
+</html>
